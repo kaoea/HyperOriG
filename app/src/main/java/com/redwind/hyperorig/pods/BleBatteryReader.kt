@@ -101,9 +101,10 @@ object BleBatteryReader {
             if (ch.properties and BluetoothGattCharacteristic.PROPERTY_NOTIFY != 0) {
                 runCatching {
                     g.setCharacteristicNotification(ch, true)
-                    g.getService(SVC_BATTERY)?.getCharacteristic(CCCD)?.let { cccd ->
-                        cccd.setValue(BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE)
-                        g.writeDescriptor(cccd)
+                    val descriptor = ch.getDescriptor(CCCD)
+                    if (descriptor != null) {
+                        descriptor.setValue(BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE)
+                        g.writeDescriptor(descriptor)
                     }
                 }
             }
