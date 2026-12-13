@@ -2,18 +2,9 @@ plugins {
     alias(libs.plugins.agp.app)
     alias(libs.plugins.kotlin)
 
-    alias(libs.plugins.lsplugin.apksign)
-    alias(libs.plugins.lsplugin.resopt)
     alias(libs.plugins.kotlinSerialization)
     alias(libs.plugins.parcelize)
     alias(libs.plugins.compose.compiler)
-}
-
-apksign {
-    storeFileProperty = "KEYSTORE_FILE"
-    storePasswordProperty = "KEYSTORE_PASSWORD"
-    keyAliasProperty = "KEY_ALIAS"
-    keyPasswordProperty = "KEY_PASSWORD"
 }
 
 android {
