@@ -6,7 +6,7 @@ import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothHeadset
 import android.content.ContextWrapper
 import android.os.Handler
-import com.redwind.hyperorig.pods.RfcommController
+import com.redwind.hyperorig.pods.BleBatteryReader
 import com.redwind.hyperorig.utils.SystemApisUtils.setIconVisibility
 
 object HeadsetStateDispatcher : HookContext() {
@@ -21,17 +21,17 @@ object HeadsetStateDispatcher : HookContext() {
                 return@hookAfter
             }
             handler.post {
-                Log.d("HyperOriG", "A2DP Connection State: $currState, isOriG ${isOriGPod(device)}")
+                Log.d("HyperOriG", "A2DP Connection State: " + currState + ", isQCY " + isOriGPod(device))
                 val context = instance as ContextWrapper
                 if (!isOriGPod(device)) return@post
 
                 val statusBarManager = context.getSystemService("statusbar") as StatusBarManager
                 if (currState == BluetoothHeadset.STATE_CONNECTED) {
                     runCatching { statusBarManager.setIconVisibility("wireless_headset", true) }.onFailure { Log.w("HyperOriG", "Legacy headset icon update failed", it) }
-                    RfcommController.connectPod(context, device, prefs)
+                    BleBatteryReader.connectPod(context, device, prefs)
                 } else if (currState == BluetoothHeadset.STATE_DISCONNECTING || currState == BluetoothHeadset.STATE_DISCONNECTED) {
                     runCatching { statusBarManager.setIconVisibility("wireless_headset", false) }.onFailure { Log.w("HyperOriG", "Legacy headset icon update failed", it) }
-                    RfcommController.disconnectedPod(context, device)
+                    BleBatteryReader.disconnectedPod(context, device)
                 }
             }
         }
@@ -40,8 +40,9 @@ object HeadsetStateDispatcher : HookContext() {
     @SuppressLint("MissingPermission")
     fun isOriGPod(device: BluetoothDevice): Boolean {
         val name = device.name ?: return false
-        return name.contains("YUANDAO", ignoreCase = true) ||
-               name.contains("OriG", ignoreCase = true) ||
-               name.contains("NiceHCK", ignoreCase = true)
+        // QCY N60 适配：按名字匹配（原版匹配 YUANDAO / OriG / NiceHCK）
+        return name.contains("QCY", ignoreCase = true) ||
+               name.contains("N60", ignoreCase = true) ||
+               name.contains("MeloBuds", ignoreCase = true)
     }
 }
